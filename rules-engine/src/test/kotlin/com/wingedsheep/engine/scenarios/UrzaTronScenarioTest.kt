@@ -14,6 +14,9 @@ import io.kotest.matchers.shouldBe
  * *named* "Urza's Power-Plant" (hyphenated, the subtype spelling) while the card is named
  * "Urza's Power Plant" — an exact-name mismatch that made assembled Tron never produce bonus
  * mana from those two lands.
+ *
+ * The lands count subtypes, not names, so Planar Nexus is an Urza's Mine, an Urza's Power-Plant
+ * and an Urza's Tower at once (ruling, 2024-06-07).
  */
 class UrzaTronScenarioTest : ScenarioTestBase() {
 
@@ -54,6 +57,17 @@ class UrzaTronScenarioTest : ScenarioTestBase() {
                 }
                 withClue("Full Tron: Mine adds two colorless") {
                     colorlessMana(game) shouldBe 2
+                }
+            }
+        }
+
+        context("Planar Nexus has every nonbasic land type, so it completes Tron on its own") {
+            for ((land, mana) in listOf("Urza's Mine" to 2, "Urza's Power Plant" to 2, "Urza's Tower" to 3)) {
+                test("$land adds $mana colorless with only Planar Nexus beside it") {
+                    val game = tronScenario(land, "Planar Nexus")
+                    val source = game.findPermanent(land)!!
+                    game.execute(ActivateAbility(game.player1Id, source, abilityId(land))).error shouldBe null
+                    colorlessMana(game) shouldBe mana
                 }
             }
         }
